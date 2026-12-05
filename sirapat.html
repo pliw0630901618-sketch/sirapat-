@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff3f5">
+  <title>จดหมายถึงเปียโน คนน่ารัก</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #594047;
+      --rose: #bd526c;
+      --rose-dark: #a63e59;
+      --paper: #fffdfa;
+      --petal: #f7d8df;
+      --bg: #fff3f5;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 28px 16px;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 18%, #ffe1e7 0 2px, transparent 3px),
+        radial-gradient(circle at 83% 75%, #ffe1e7 0 2px, transparent 3px),
+        var(--bg);
+      font-family: Tahoma, "Noto Sans Thai", sans-serif;
+    }
+
+    button, a { font: inherit; }
+
+    .card {
+      width: min(100%, 720px);
+      min-height: 570px;
+      padding: 28px;
+      overflow: hidden;
+      border: 1px solid #f1d0d7;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, .76);
+      box-shadow: 0 18px 55px #a63e5917;
+      text-align: center;
+    }
+
+    h1 {
+      margin: 4px 0 8px;
+      color: var(--rose-dark);
+      font-size: clamp(1.45rem, 5vw, 2rem);
+    }
+
+    .subtitle { margin: 0; color: #806b70; }
+
+    .envelope-stage {
+      position: relative;
+      width: min(100%, 410px);
+      height: 300px;
+      margin: 30px auto 12px;
+      display: grid;
+      place-items: center;
+      perspective: 900px;
+    }
+
+    .envelope {
+      position: relative;
+      width: min(100%, 360px);
+      height: 215px;
+      cursor: pointer;
+      filter: drop-shadow(0 13px 15px #9f536021);
+      transition: transform .25s ease;
+    }
+
+    .envelope:hover { transform: translateY(-4px); }
+
+    .envelope-back {
+      position: absolute;
+      inset: 0;
+      border: 1px solid #e8aeba;
+      border-radius: 10px;
+      background: #f5c6d0;
+    }
+
+    .letter-preview {
+      position: absolute;
+      z-index: 1;
+      left: 8%;
+      right: 8%;
+      top: 8%;
+      height: 84%;
+      display: grid;
+      align-content: center;
+      gap: 8px;
+      border: 1px solid #f0d9dc;
+      border-radius: 6px;
+      background: var(--paper);
+      transition: transform .8s cubic-bezier(.2,.8,.2,1);
+    }
+
+    .letter-preview span:first-child { font-size: 1.05rem; }
+    .letter-preview span:last-child { color: var(--rose); font-size: 1.65rem; font-weight: 700; }
+
+    .flap {
+      position: absolute;
+      z-index: 3;
+      inset: 0 0 auto;
+      height: 58%;
+      border: 1px solid #e8aeba;
+      border-radius: 9px 9px 0 0;
+      background: #f3b9c6;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top;
+      transition: transform .65s ease, z-index .01s .32s;
+    }
+
+    .pocket {
+      position: absolute;
+      z-index: 2;
+      inset: 0;
+      overflow: hidden;
+      border: 1px solid #e8aeba;
+      border-radius: 9px;
+      background: #f8d3db;
+      clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
+    }
+
+    .pocket::before, .pocket::after {
+      position: absolute;
+      bottom: 0;
+      width: 72%;
+      height: 100%;
+      content: "";
+      background: #f5c6d0;
+    }
+
+    .pocket::before {
+      left: 0;
+      clip-path: polygon(0 0, 100% 56%, 100% 100%, 0 100%);
+    }
+
+    .pocket::after {
+      right: 0;
+      clip-path: polygon(100% 0, 0 56%, 0 100%, 100% 100%);
+    }
+
+    .seal {
+      position: absolute;
+      z-index: 4;
+      left: 50%;
+      top: 55%;
+      transform: translate(-50%, -50%);
+      color: var(--rose-dark);
+      font-size: 2rem;
+      transition: opacity .2s ease;
+    }
+
+    .envelope.is-open .flap { z-index: 0; transform: rotateX(180deg); }
+    .envelope.is-open .letter-preview { transform: translateY(-100px); }
+    .envelope.is-open .seal { opacity: 0; }
+
+    .address {
+      position: absolute;
+      z-index: 5;
+      inset: auto 0 24px;
+      color: #633d48;
+      font-size: 1.15rem;
+      font-weight: 700;
+      pointer-events: none;
+      line-height: 1.35;
+      padding: 0 10px;
+    }
+
+    .address-detail {
+      display: block;
+      margin-top: 3px;
+      font-size: .72rem;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    .open-button, .music-link, .close-button {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 46px;
+      padding: 10px 19px;
+      border: 0;
+      border-radius: 999px;
+      color: #fff;
+      background: var(--rose);
+      text-decoration: none;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .2s ease, transform .2s ease;
+    }
+
+    .open-button:hover, .music-link:hover, .close-button:hover {
+      transform: translateY(-2px);
+      background: var(--rose-dark);
+    }
+
+    .hint { margin: 10px 0 18px; color: #806b70; font-size: .95rem; }
+
+    .letter {
+      display: none;
+      margin: 24px auto 0;
+      padding: clamp(20px, 5vw, 34px);
+      border: 1px solid #f0d9dc;
+      border-radius: 18px;
+      background: var(--paper);
+      text-align: left;
+      animation: arrive .65s ease both;
+    }
+
+    .letter.visible { display: block; }
+    .letter h2 { margin: 0 0 18px; color: var(--rose-dark); text-align: center; }
+    .letter p { margin: 0 0 15px; line-height: 1.95; }
+    .letter .signoff { margin-top: 23px; text-align: right; }
+    .letter .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 22px; }
+    .close-button { color: var(--rose-dark); background: #f7e5e9; }
+    .close-button:hover { color: #fff; }
+    .music-note { margin: 10px 0 0; color: #806b70; font-size: .84rem; text-align: center; }
+
+    .piano-rain {
+      position: fixed;
+      z-index: 10;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .piano-drop {
+      position: absolute;
+      top: -3rem;
+      color: var(--rose-dark);
+      font-weight: 700;
+      text-shadow: 0 2px 6px #fff8;
+      animation: piano-fall linear forwards;
+      filter: drop-shadow(0 2px 3px #8c4e5a30);
+      will-change: transform;
+    }
+
+    @keyframes piano-fall {
+      to { transform: translate3d(var(--sway), 110vh, 0) rotate(var(--spin)); }
+    }
+
+    @keyframes arrive {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 480px) {
+      .card { padding: 22px 15px; }
+      .envelope-stage { height: 250px; margin-top: 18px; }
+      .envelope { height: 190px; }
+      .address { bottom: 20px; font-size: 1rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="piano-rain" id="pianoRain" aria-hidden="true"></div>
+  <main class="card">
+    <h1>จดหมายฉบับพิเศษ 💌</h1>
+    <p class="subtitle">มีจดหมายถึงเปียโน คนน่ารักอยู่ตรงนี้</p>
+
+    <section class="envelope-stage" aria-label="ซองจดหมาย">
+      <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="เปิดซองจดหมาย">
+        <div class="envelope-back"></div>
+        <div class="letter-preview" aria-hidden="true">
+          <span>จดหมายถึง</span>
+          <span>เปียโน</span>
+        </div>
+        <div class="flap"></div>
+        <div class="pocket"></div>
+        <span class="seal" aria-hidden="true">♥</span>
+        <span class="address">
+          ถึง เปียโน คนน่ารัก
+          <span class="address-detail">s_sirapt_200i to epiiyugueng Piano หมาน้อย</span>
+        </span>
+      </div>
+    </section>
+
+    <button class="open-button" id="openButton" type="button">เปิดจดหมาย</button>
+    <p class="hint" id="hint">กดที่ซองหรือปุ่มเพื่อเปิดอ่านนะ</p>
+
+    <article class="letter" id="letter" aria-hidden="true">
+      <h2>ถึงเปียโน หนูน้อยคนเก่งของเรา 💗</h2>
+      <p>หนูน้อยเปียโนที่น่ารักของเรา เราตั้งใจเขียนจดหมายฉบับนี้มาให้ เพราะอยากบอกความรู้สึกดี ๆ ที่บางครั้งก็พูดออกไปไม่หมด อยากให้หนูน้อยรู้ว่า การได้รู้จักเปียโนเป็นเรื่องที่ทำให้วันธรรมดาของเราพิเศษขึ้นมาก แค่ได้นึกถึงรอยยิ้มและความน่ารักของเปียโน ใจก็รู้สึกอบอุ่นขึ้นมาแล้ว</p>
+      <p>เปียโนเป็นคนที่มีเสน่ห์ในแบบของตัวเอง เป็นคนน่ารัก อ่อนโยน และทำให้คนรอบข้างรู้สึกสบายใจ เราชอบความเป็นเปียโน ชอบเวลาที่เปียโนได้เป็นตัวเอง และอยากให้เปียโนมั่นใจในคุณค่าของตัวเองเสมอ ไม่ว่าวันไหนจะรู้สึกเก่งหรือไม่เก่ง ไม่ว่าวันนั้นจะสดใสหรือเหนื่อยล้า เปียโนก็ยังเป็นคนสำคัญและสมควรได้รับสิ่งดี ๆ อยู่เสมอนะ</p>
+      <p>หนูน้อยไม่จำเป็นต้องเข้มแข็งตลอดเวลาก็ได้ ถ้ามีวันที่เหนื่อยก็พักบ้าง ถ้ามีวันที่ไม่สบายใจก็ให้เวลากับตัวเอง ค่อย ๆ หายใจ ค่อย ๆ ผ่านมันไปทีละนิด อย่าลืมใจดีกับตัวเองเหมือนที่เปียโนใจดีกับคนอื่นนะ เราขอส่งกำลังใจให้ในทุกก้าว และหวังว่าจะมีเรื่องเล็ก ๆ ที่ทำให้เปียโนยิ้มได้ในแต่ละวัน</p>
+      <p>ขอบคุณที่เป็นเปียโนคนเดิมที่น่ารัก ขอบคุณสำหรับช่วงเวลาน่าจดจำ บทสนทนาเล็ก ๆ และเสียงหัวเราะที่ทำให้โลกของเราสดใสขึ้น เราอาจไม่ได้มีคำพูดสวยหรูไปทุกครั้ง แต่ความรู้สึกดี ๆ ที่มีให้เปียโนนั้นจริงใจมาก อยากให้จดหมายฉบับนี้เป็นเครื่องเตือนใจว่า มีคนหนึ่งคนที่คิดถึง เป็นห่วง และอยากเห็นหนูน้อยมีความสุขอยู่เสมอ</p>
+      <p>ขอให้เปียโนได้พบเจอแต่ความรักที่อ่อนโยน ได้ทำสิ่งที่ชอบ ได้หัวเราะอย่างเต็มที่ และมีคนคอยอยู่ข้าง ๆ ในวันที่ต้องการ ขอให้ทุกความฝันค่อย ๆ เข้าใกล้ความจริง และขอให้เปียโนไม่ลืมว่า ตัวเองน่ารักและมีความหมายมากแค่ไหนนะ</p>
+      <p>เพลงที่แนบไว้เป็นเพลงที่อยากส่งให้เปียโนฟัง หวังว่าจะทำให้หนูน้อยยิ้มได้บ้างนะ</p>
+      <p class="signoff">ด้วยความรู้สึกดี ๆ และคิดถึงเสมอ<br>จาก <strong>s_sirapat_200i</strong></p>
+      <div class="actions">
+        <a class="music-link" href="https://www.youtube.com/results?search_query=PUN+%E0%B8%A3%E0%B8%B1%E0%B8%81%E0%B9%83%E0%B8%AB%E0%B9%89%E0%B9%80%E0%B8%98%E0%B8%AD%E0%B9%84%E0%B8%94%E0%B9%89%E0%B8%A3%E0%B8%B9%E0%B9%89+Official+MV" target="_blank" rel="noopener noreferrer">♫ เปิด MV “รักให้เธอได้รู้” – PUN</a>
+        <button class="close-button" id="closeButton" type="button">พับเก็บจดหมาย</button>
+      </div>
+      <p class="music-note">ลิงก์จะพาไปยังผลค้นหา MV เพลงนี้บน YouTube</p>
+    </article>
+  </main>
+  <script>
+    const envelope = document.getElementById("envelope");
+    const letter = document.getElementById("letter");
+    const openButton = document.getElementById("openButton");
+    const closeButton = document.getElementById("closeButton");
+    const hint = document.getElementById("hint");
+    const pianoRain = document.getElementById("pianoRain");
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    function makePianoDrop() {
+      if (reduceMotion.matches || pianoRain.childElementCount >= 55) return;
+
+      const drop = document.createElement("span");
+      drop.className = "piano-drop";
+      const fallingNames = ["เปียโน", "Piano", "🎹"];
+      drop.textContent = fallingNames[Math.floor(Math.random() * fallingNames.length)];
+      drop.style.left = `${Math.random() * 100}vw`;
+      drop.style.fontSize = `${18 + Math.random() * 18}px`;
+      drop.style.animationDuration = `${3.5 + Math.random() * 3}s`;
+      drop.style.setProperty("--sway", `${Math.random() * 150 - 75}px`);
+      drop.style.setProperty("--spin", `${Math.random() * 540 - 270}deg`);
+      drop.addEventListener("animationend", () => drop.remove(), { once: true });
+      pianoRain.appendChild(drop);
+    }
+
+    window.setInterval(makePianoDrop, 140);
+
+    function openLetter() {
+      envelope.classList.add("is-open");
+      letter.classList.add("visible");
+      letter.setAttribute("aria-hidden", "false");
+      openButton.hidden = true;
+      hint.hidden = true;
+      letter.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function closeLetter() {
+      letter.classList.remove("visible");
+      letter.setAttribute("aria-hidden", "true");
+      envelope.classList.remove("is-open");
+      openButton.hidden = false;
+      hint.hidden = false;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    openButton.addEventListener("click", openLetter);
+    envelope.addEventListener("click", openLetter);
+    envelope.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openLetter();
+      }
+    });
+    closeButton.addEventListener("click", closeLetter);
+  </script>
+</body>
+</html>
